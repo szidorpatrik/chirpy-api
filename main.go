@@ -6,12 +6,12 @@ import (
 )
 
 func main() {
-	serveMux := http.NewServeMux()
+	mux := http.NewServeMux()
 	
-	serveMux.Handle("/", http.FileServer(http.Dir(".")))
-	
+	mux.Handle("/", http.FileServer(http.Dir(".")))
+
 	httpServer := &http.Server{
-		Handler: serveMux,
+		Handler: mux,
 		Addr:    "0.0.0.0:8080",
 	}
 
