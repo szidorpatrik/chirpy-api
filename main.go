@@ -1,10 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"sync/atomic"
-	"fmt"
 )
 
 type apiConfig struct {
@@ -20,9 +20,21 @@ func (cfg *apiConfig) middlewareMetricsInt(next http.Handler) http.Handler {
 }
 
 func (cfg *apiConfig) metricsHandler(w http.ResponseWriter, r *http.Request) {
-	w.Header().Add("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Add("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(200)
-	w.Write([]byte(fmt.Sprintf("Hits: %d", cfg.fileServerHits.Load())))
+	w.Write([]byte(fmt.Sprintf(`
+<html>
+  <body>
+    <h1>Welcome, Chirpy Admin</h1>
+    <p>Chirpy has been visited %d times!</p>
+  </body>
+</html>
+`, cfg.fileServerHits.Load())))
+}
+
+func (cfg *apiConfig) resetMetricsHandler(w http.ResponseWriter, r *http.Request) {
+	cfg.fileServerHits.Swap(0)
+	w.WriteHeader(200)
 }
 
 func (cfg *apiConfig) healthzHandler(w http.ResponseWriter, r *http.Request) {
@@ -31,20 +43,15 @@ func (cfg *apiConfig) healthzHandler(w http.ResponseWriter, r *http.Request) {
 	w.Write([]byte("OK\n"))
 }
 
-func (cfg *apiConfig) resetMetricsHandler(w http.ResponseWriter, r *http.Request) {
-	cfg.fileServerHits.Swap(0)
-	w.WriteHeader(200)
-}
-
 func main() {
 	cfg := &apiConfig{}
 	mux := http.NewServeMux()
 	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
-	
+
 	mux.Handle("/app/", cfg.middlewareMetricsInt(fileServerHandler))
-	mux.HandleFunc("GET /healthz", cfg.healthzHandler)
-	mux.HandleFunc("GET /metrics", cfg.metricsHandler)
-	mux.HandleFunc("POST /reset", cfg.resetMetricsHandler)
+	mux.HandleFunc("GET /api/healthz", cfg.healthzHandler)
+	mux.HandleFunc("GET /admin/metrics", cfg.metricsHandler)
+	mux.HandleFunc("POST /admin/reset", cfg.resetMetricsHandler)
 
 	httpServer := &http.Server{
 		Handler: mux,
