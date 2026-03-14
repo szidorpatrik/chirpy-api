@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"log"
 	"net/http"
 )
 
@@ -10,14 +10,11 @@ func main() {
 	
 	serveMux.Handle("/", http.FileServer(http.Dir(".")))
 	
-	httpServer := http.Server{
+	httpServer := &http.Server{
 		Handler: serveMux,
 		Addr:    "0.0.0.0:8080",
 	}
 
-	fmt.Printf("go server listening on: %v\n", httpServer.Addr)
-	err := httpServer.ListenAndServe()
-	if err != nil {
-		fmt.Printf("error starting server: %v\n", err)
-	}
+	log.Printf("go server listening on: %v\n", httpServer.Addr)
+	log.Fatal(httpServer.ListenAndServe())
 }
