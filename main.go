@@ -1,15 +1,11 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
-	"sync/atomic"
 )
-
-type apiConfig struct {
-	fileServerHits atomic.Int32
-}
 
 func (cfg *apiConfig) middlewareMetricsInt(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -34,22 +30,50 @@ func (cfg *apiConfig) metricsHandler(w http.ResponseWriter, r *http.Request) {
 
 func (cfg *apiConfig) resetMetricsHandler(w http.ResponseWriter, r *http.Request) {
 	cfg.fileServerHits.Swap(0)
-	w.WriteHeader(200)
+	w.WriteHeader(http.StatusOK)
 }
 
 func (cfg *apiConfig) healthzHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Add("Content-Type", "text/plain; charset=utf-8")
-	w.WriteHeader(200)
+	w.WriteHeader(http.StatusOK)
 	w.Write([]byte("OK\n"))
+}
+
+func (cfg *apiConfig) validateChirpHandler(w http.ResponseWriter, r *http.Request) {
+	var req requestChirp
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respondWithError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+	
+	var response responseChirpValid
+	if len(req.Body) == 0 {
+		response.CleanedBody = ""
+		respondWithError(w, http.StatusBadRequest, "Chirp cannot be empty")
+		return
+	}
+	if len(req.Body) > 140 {
+		response.CleanedBody = ""
+		respondWithError(w, http.StatusBadRequest, "Chirp is too long")
+		return
+	}
+	response.CleanedBody = cleanChirpBody(req.Body)
+	respondWithJSON(w, http.StatusOK, response)
 }
 
 func main() {
 	cfg := &apiConfig{}
 	mux := http.NewServeMux()
-	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
 
+	// Static file server
+	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
 	mux.Handle("/app/", cfg.middlewareMetricsInt(fileServerHandler))
+
+	// API endpoints
 	mux.HandleFunc("GET /api/healthz", cfg.healthzHandler)
+	mux.HandleFunc("POST /api/validate_chirp", cfg.validateChirpHandler)
+
+	// Admin endpoints
 	mux.HandleFunc("GET /admin/metrics", cfg.metricsHandler)
 	mux.HandleFunc("POST /admin/reset", cfg.resetMetricsHandler)
 
