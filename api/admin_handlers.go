@@ -19,6 +19,12 @@ func (cfg *ApiConfig) MetricsHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (cfg *ApiConfig) ResetMetricsHandler(w http.ResponseWriter, r *http.Request) {
+	if cfg.Platform != "dev" {
+		w.WriteHeader(http.StatusForbidden)
+		return
+	}
+	
 	cfg.FileServerHits.Swap(0)
+	cfg.DbQueries.ResetUsers(r.Context())
 	w.WriteHeader(http.StatusOK)
 }

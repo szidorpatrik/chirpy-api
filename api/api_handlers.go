@@ -2,6 +2,7 @@ package api
 
 import (
 	"encoding/json"
+	_ "github.com/lib/pq"
 	"net/http"
 )
 
@@ -33,3 +34,22 @@ func (cfg *ApiConfig) ValidateChirpHandler(w http.ResponseWriter, r *http.Reques
 	RespondWithJSON(w, http.StatusOK, response)
 }
 
+func (cfg *ApiConfig) CreateUserHandler(w http.ResponseWriter, r *http.Request) {
+	var req RequestCreateUser
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		RespondWithError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+	user, err := cfg.DbQueries.CreateUser(r.Context(), req.Email)
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Failed to create user")
+		return
+	}
+	res := User{
+		Id:        user.ID,
+		CreatedAt: user.CreatedAt,
+		UpdatedAt: user.UpdatedAt,
+		Email:     user.Email,
+	}
+	RespondWithJSON(w, http.StatusCreated, res)
+}

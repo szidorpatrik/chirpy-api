@@ -24,6 +24,7 @@ func main() {
 	dbQueries := database.New(db)
 	cfg := &api.ApiConfig{
 		DbQueries: dbQueries,
+		Platform:  os.Getenv("PLATFORM"),
 	}
 	mux := http.NewServeMux()
 
@@ -34,6 +35,7 @@ func main() {
 	// API endpoints
 	mux.HandleFunc("GET /api/healthz", cfg.HealthzHandler)
 	mux.HandleFunc("POST /api/validate_chirp", cfg.ValidateChirpHandler)
+	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
 
 	// Admin endpoints
 	mux.HandleFunc("GET /admin/metrics", cfg.MetricsHandler)
