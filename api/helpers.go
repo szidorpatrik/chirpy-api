@@ -1,4 +1,4 @@
-package main
+package api
 
 import (
 	"encoding/json"
@@ -7,13 +7,13 @@ import (
 	"strings"
 )
 
-func respondWithError(w http.ResponseWriter, code int, msg string) {
-	response := responseChirpInvalid{
+func RespondWithError(w http.ResponseWriter, code int, msg string) {
+	response := ResponseChirpInvalid{
 		Error: msg,
 	}
 	payload, err := json.Marshal(response)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		RespondWithError(w, http.StatusInternalServerError, "Something went wrong")
 		return
 	}
 	w.WriteHeader(code)
@@ -21,17 +21,17 @@ func respondWithError(w http.ResponseWriter, code int, msg string) {
 	w.Write(payload)
 }
 
-func respondWithJSON(w http.ResponseWriter, code int, payload any) {
+func RespondWithJSON(w http.ResponseWriter, code int, payload any) {
 	w.Header().Add("Content-Type", "application/json")
 	w.WriteHeader(code)
 	payloadBytes, err := json.Marshal(payload)
 	if err != nil {
-		respondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		RespondWithError(w, http.StatusInternalServerError, "Something went wrong")
 	}
 	w.Write(payloadBytes)
 }
 
-func cleanChirpBody(body string) string {
+func CleanChirpBody(body string) string {
 	badWords := []string{"kerfuffle", "sharbert", "fornax"}
 	fields := strings.Fields(body)
 	result := make([]string, len(fields))
