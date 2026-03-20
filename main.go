@@ -1,11 +1,52 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
+	"github.com/joho/godotenv"
+	_ "github.com/lib/pq"
+	"github.com/szidorpatrik/go-server/database"
 	"log"
 	"net/http"
+	"os"
 )
+
+func main() {
+	godotenv.Load()
+	dbURL := os.Getenv("DB_URL")
+	db, err := sql.Open("postgres", dbURL)
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
+	defer db.Close()
+
+	dbQueries := database.New(db)
+	cfg := &apiConfig{
+		dbQueries: dbQueries,
+	}
+	mux := http.NewServeMux()
+
+	// Static file server
+	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
+	mux.Handle("/app/", cfg.middlewareMetricsInt(fileServerHandler))
+
+	// API endpoints
+	mux.HandleFunc("GET /api/healthz", cfg.healthzHandler)
+	mux.HandleFunc("POST /api/validate_chirp", cfg.validateChirpHandler)
+
+	// Admin endpoints
+	mux.HandleFunc("GET /admin/metrics", cfg.metricsHandler)
+	mux.HandleFunc("POST /admin/reset", cfg.resetMetricsHandler)
+
+	httpServer := &http.Server{
+		Handler: mux,
+		Addr:    "0.0.0.0:8080",
+	}
+
+	log.Printf("go server listening on: %v\n", httpServer.Addr)
+	log.Fatal(httpServer.ListenAndServe())
+}
 
 func (cfg *apiConfig) middlewareMetricsInt(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -45,7 +86,7 @@ func (cfg *apiConfig) validateChirpHandler(w http.ResponseWriter, r *http.Reques
 		respondWithError(w, http.StatusBadRequest, "Invalid request body")
 		return
 	}
-	
+
 	var response responseChirpValid
 	if len(req.Body) == 0 {
 		response.CleanedBody = ""
@@ -59,29 +100,4 @@ func (cfg *apiConfig) validateChirpHandler(w http.ResponseWriter, r *http.Reques
 	}
 	response.CleanedBody = cleanChirpBody(req.Body)
 	respondWithJSON(w, http.StatusOK, response)
-}
-
-func main() {
-	cfg := &apiConfig{}
-	mux := http.NewServeMux()
-
-	// Static file server
-	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
-	mux.Handle("/app/", cfg.middlewareMetricsInt(fileServerHandler))
-
-	// API endpoints
-	mux.HandleFunc("GET /api/healthz", cfg.healthzHandler)
-	mux.HandleFunc("POST /api/validate_chirp", cfg.validateChirpHandler)
-
-	// Admin endpoints
-	mux.HandleFunc("GET /admin/metrics", cfg.metricsHandler)
-	mux.HandleFunc("POST /admin/reset", cfg.resetMetricsHandler)
-
-	httpServer := &http.Server{
-		Handler: mux,
-		Addr:    "0.0.0.0:8080",
-	}
-
-	log.Printf("go server listening on: %v\n", httpServer.Addr)
-	log.Fatal(httpServer.ListenAndServe())
 }
