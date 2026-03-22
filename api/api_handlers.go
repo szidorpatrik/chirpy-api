@@ -2,8 +2,11 @@ package api
 
 import (
 	"encoding/json"
-	_ "github.com/lib/pq"
 	"net/http"
+
+	"github.com/google/uuid"
+	_ "github.com/lib/pq"
+	"github.com/szidorpatrik/go-server/database"
 )
 
 func (cfg *ApiConfig) HealthzHandler(w http.ResponseWriter, r *http.Request) {
@@ -13,7 +16,7 @@ func (cfg *ApiConfig) HealthzHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func (cfg *ApiConfig) ValidateChirpHandler(w http.ResponseWriter, r *http.Request) {
-	var req RequestChirp
+	var req RequestChirpValidate
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		RespondWithError(w, http.StatusBadRequest, "Invalid request body")
 		return
@@ -52,4 +55,76 @@ func (cfg *ApiConfig) CreateUserHandler(w http.ResponseWriter, r *http.Request) 
 		Email:     user.Email,
 	}
 	RespondWithJSON(w, http.StatusCreated, res)
+}
+
+func (cfg *ApiConfig) CreateChirpsHandler(w http.ResponseWriter, r *http.Request) {
+	var req RequestCreateChirp
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		RespondWithError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	chirpParams := database.CreateChirpParams{
+		UserID: req.UserId,
+		Body:   req.Body,
+	}
+	chirp, err := cfg.DbQueries.CreateChirp(r.Context(), chirpParams)
+
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Failed to create chirp")
+		return
+	}
+
+	res := Chirp{
+		Id:        chirp.ID,
+		UserId:    chirp.UserID,
+		Body:      chirp.Body,
+		CreatedAt: chirp.CreatedAt,
+		UpdatedAt: chirp.UpdatedAt,
+	}
+	RespondWithJSON(w, http.StatusCreated, res)
+}
+
+func (cfg *ApiConfig) GetChirpsHandler(w http.ResponseWriter, r *http.Request) {
+	chirps, err := cfg.DbQueries.GetChirps(r.Context())
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Failed to fetch chirps")
+		return
+	}
+
+	res := make([]Chirp, len(chirps))
+	for i, chirp := range chirps {
+		res[i] = Chirp{
+			Id:        chirp.ID,
+			UserId:    chirp.UserID,
+			Body:      chirp.Body,
+			CreatedAt: chirp.CreatedAt,
+			UpdatedAt: chirp.UpdatedAt,
+		}
+	}
+	RespondWithJSON(w, http.StatusOK, res)
+}
+
+func (cfg *ApiConfig) GetChirpByIdHandler(w http.ResponseWriter, r *http.Request) {
+	param := r.PathValue("chirpID")
+	chirpId, err := uuid.Parse(param)
+	if err != nil {
+		RespondWithError(w, http.StatusBadRequest, "Invalid chirp ID")
+		return
+	}
+
+	chirp, err := cfg.DbQueries.GetChirpById(r.Context(), chirpId)
+	if err != nil {
+		RespondWithError(w, http.StatusNotFound, "Failed to fetch chirp")
+		return
+	}
+
+	res := Chirp{
+		Id:        chirp.ID,
+		UserId:    chirp.UserID,
+		Body:      chirp.Body,
+		CreatedAt: chirp.CreatedAt,
+		UpdatedAt: chirp.UpdatedAt,
+	}
+	RespondWithJSON(w, http.StatusOK, res)
 }

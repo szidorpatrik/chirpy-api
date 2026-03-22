@@ -10,9 +10,17 @@ import (
 	"github.com/google/uuid"
 )
 
-type User struct {
+type Chirp struct {
 	ID        uuid.UUID
+	UserID    uuid.UUID
+	Body      string
 	CreatedAt time.Time
 	UpdatedAt time.Time
+}
+
+type User struct {
+	ID        uuid.UUID
 	Email     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }

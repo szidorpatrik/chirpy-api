@@ -15,6 +15,12 @@ import (
 func main() {
 	godotenv.Load()
 	dbURL := os.Getenv("DB_URL")
+	addr := os.Getenv("LISTEN_ADDR")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
@@ -32,18 +38,26 @@ func main() {
 	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
 	mux.Handle("/app/", cfg.MiddlewareMetricsInt(fileServerHandler))
 
-	// API endpoints
-	mux.HandleFunc("GET /api/healthz", cfg.HealthzHandler)
-	mux.HandleFunc("POST /api/validate_chirp", cfg.ValidateChirpHandler)
-	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
-
 	// Admin endpoints
 	mux.HandleFunc("GET /admin/metrics", cfg.MetricsHandler)
 	mux.HandleFunc("POST /admin/reset", cfg.ResetMetricsHandler)
 
+	// API endpoints
+	mux.HandleFunc("GET /api/healthz", cfg.HealthzHandler)
+
+	// User endpoints
+	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
+	
+	// Chirp endpoints
+	mux.HandleFunc("GET /api/chirps", cfg.GetChirpsHandler)
+	mux.HandleFunc("GET /api/chirps/{chirpID}", cfg.GetChirpByIdHandler)
+	mux.HandleFunc("POST /api/chirps", cfg.CreateChirpsHandler)
+	mux.HandleFunc("POST /api/validate_chirp", cfg.ValidateChirpHandler)
+
+	fullAddress := fmt.Sprintf("%v:%v", addr, port)
 	httpServer := &http.Server{
 		Handler: mux,
-		Addr:    fmt.Sprintf("%v:%v", os.Getenv("LISTEN_ADDR"), os.Getenv("PORT")),
+		Addr:    fullAddress,
 	}
 
 	log.Printf("go server listening on: %v\n", httpServer.Addr)
