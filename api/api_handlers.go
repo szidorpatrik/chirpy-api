@@ -39,7 +39,7 @@ func (cfg *ApiConfig) ValidateChirpHandler(w http.ResponseWriter, r *http.Reques
 }
 
 func (cfg *ApiConfig) CreateUserHandler(w http.ResponseWriter, r *http.Request) {
-	var req RequestCreateUser
+	var req RequestUser
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		RespondWithError(w, http.StatusBadRequest, "Invalid request body")
 		return

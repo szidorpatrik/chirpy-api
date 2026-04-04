@@ -16,9 +16,20 @@ func main() {
 	godotenv.Load()
 	dbURL := os.Getenv("DB_URL")
 	addr := os.Getenv("LISTEN_ADDR")
+	
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
+	}
+
+	platform := os.Getenv("PLATFORM")
+	if platform == "" {
+		log.Fatal("PLATFORM environment variable is required")
+	}
+
+	jwtSecret := os.Getenv("JWT_SECRET")
+	if jwtSecret == "" {
+		log.Fatal("JWT_SECRET environment variable is required")
 	}
 
 	db, err := sql.Open("postgres", dbURL)
@@ -30,7 +41,8 @@ func main() {
 	dbQueries := database.New(db)
 	cfg := &api.ApiConfig{
 		DbQueries: dbQueries,
-		Platform:  os.Getenv("PLATFORM"),
+		Platform:  platform,
+		JwtSecret: jwtSecret,
 	}
 	mux := http.NewServeMux()
 
@@ -45,10 +57,13 @@ func main() {
 	// API endpoints
 	mux.HandleFunc("GET /api/healthz", cfg.HealthzHandler)
 
+	// Auth endpoints
+	mux.HandleFunc("POST /api/login", cfg.LoginHandler)
+
 	// User endpoints
 	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
 	mux.HandleFunc("GET /api/users", cfg.GetUsersHandler)
-	
+
 	// Chirp endpoints
 	mux.HandleFunc("GET /api/chirps", cfg.GetChirpsHandler)
 	mux.HandleFunc("GET /api/chirps/{chirpID}", cfg.GetChirpByIdHandler)

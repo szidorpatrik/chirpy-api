@@ -12,6 +12,7 @@ type ApiConfig struct {
 	Platform       string
 	FileServerHits atomic.Int32
 	DbQueries      *database.Queries
+	JwtSecret      string
 }
 
 type RequestChirpValidate struct {
@@ -26,9 +27,10 @@ type ResponseChirpInvalid struct {
 	Error string `json:"error"`
 }
 
-type RequestCreateUser struct {
-	Email    string `json:"email"`
-	Password string `json:"password"`
+type RequestUser struct {
+	Email            string `json:"email"`
+	Password         string `json:"password"`
+	ExpiresInSeconds int64  `json:"expires_in_seconds,omitempty"`
 }
 
 type User struct {
@@ -36,6 +38,7 @@ type User struct {
 	Email          string    `json:"email"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
+	Token          string    `json:"token,omitempty"`
 	HashedPassword string    `json:"-"`
 }
 
