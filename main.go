@@ -47,6 +47,7 @@ func main() {
 
 	// User endpoints
 	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
+	mux.HandleFunc("GET /api/users", cfg.GetUsersHandler)
 	
 	// Chirp endpoints
 	mux.HandleFunc("GET /api/chirps", cfg.GetChirpsHandler)
