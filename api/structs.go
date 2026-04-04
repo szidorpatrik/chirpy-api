@@ -43,7 +43,6 @@ type User struct {
 }
 
 type RequestCreateChirp struct {
-	UserId uuid.UUID `json:"user_id"`
 	Body   string    `json:"body"`
 }
 
