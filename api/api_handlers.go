@@ -2,7 +2,6 @@ package api
 
 import (
 	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"github.com/google/uuid"
@@ -111,7 +110,6 @@ func (cfg *ApiConfig) CreateChirpsHandler(w http.ResponseWriter, r *http.Request
 
 	userId, err := auth.ValidateJWT(bearerToken, cfg.JwtSecret)
 	if err != nil {
-		fmt.Printf("Token validation failed: error: %v; user ID: %v\n", err, userId)
 		RespondWithError(w, http.StatusUnauthorized, "Invalid token")
 		return
 	}

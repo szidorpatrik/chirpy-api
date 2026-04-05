@@ -16,7 +16,7 @@ func main() {
 	godotenv.Load()
 	dbURL := os.Getenv("DB_URL")
 	addr := os.Getenv("LISTEN_ADDR")
-	
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -59,6 +59,8 @@ func main() {
 
 	// Auth endpoints
 	mux.HandleFunc("POST /api/login", cfg.LoginHandler)
+	mux.HandleFunc("POST /api/refresh", cfg.RefreshTokenHandler)
+	mux.HandleFunc("POST /api/revoke", cfg.RevokeRefreshTokenHandler)
 
 	// User endpoints
 	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)

@@ -28,9 +28,8 @@ type ResponseChirpInvalid struct {
 }
 
 type RequestUser struct {
-	Email            string `json:"email"`
-	Password         string `json:"password"`
-	ExpiresInSeconds int64  `json:"expires_in_seconds,omitempty"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
 }
 
 type User struct {
@@ -39,11 +38,16 @@ type User struct {
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 	Token          string    `json:"token,omitempty"`
+	RefreshToken   string    `json:"refresh_token,omitempty"`
 	HashedPassword string    `json:"-"`
 }
 
+type ResponseJwt struct {
+	Token string `json:"token"`
+}
+
 type RequestCreateChirp struct {
-	Body   string    `json:"body"`
+	Body string `json:"body"`
 }
 
 type Chirp struct {
