@@ -12,8 +12,21 @@ import (
 )
 
 const createChirp = `-- name: CreateChirp :one
-INSERT INTO chirps (id, user_id, body, created_at, updated_at) 
-VALUES (gen_random_uuid(), $1, $2, NOW(), NOW()) RETURNING id, user_id, body, created_at, updated_at
+INSERT INTO
+    chirps (
+        id,
+        user_id,
+        body,
+        created_at,
+        updated_at
+    )
+VALUES (
+        gen_random_uuid (),
+        $1,
+        $2,
+        NOW(),
+        NOW()
+    ) RETURNING id, user_id, body, created_at, updated_at
 `
 
 type CreateChirpParams struct {
@@ -35,8 +48,7 @@ func (q *Queries) CreateChirp(ctx context.Context, arg CreateChirpParams) (Chirp
 }
 
 const deleteChirp = `-- name: DeleteChirp :exec
-DELETE FROM chirps
-WHERE id = $1
+DELETE FROM chirps WHERE id = $1
 `
 
 func (q *Queries) DeleteChirp(ctx context.Context, id uuid.UUID) error {
@@ -45,8 +57,7 @@ func (q *Queries) DeleteChirp(ctx context.Context, id uuid.UUID) error {
 }
 
 const getChirpById = `-- name: GetChirpById :one
-SELECT id, user_id, body, created_at, updated_at FROM chirps
-WHERE id = $1
+SELECT id, user_id, body, created_at, updated_at FROM chirps WHERE id = $1
 `
 
 func (q *Queries) GetChirpById(ctx context.Context, id uuid.UUID) (Chirp, error) {
@@ -96,8 +107,7 @@ func (q *Queries) GetChirps(ctx context.Context) ([]Chirp, error) {
 }
 
 const getChirpsByUserId = `-- name: GetChirpsByUserId :many
-SELECT id, user_id, body, created_at, updated_at FROM chirps
-WHERE user_id = $1
+SELECT id, user_id, body, created_at, updated_at FROM chirps WHERE user_id = $1
 `
 
 func (q *Queries) GetChirpsByUserId(ctx context.Context, userID uuid.UUID) ([]Chirp, error) {

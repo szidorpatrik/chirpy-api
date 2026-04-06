@@ -13,6 +13,7 @@ type ApiConfig struct {
 	FileServerHits atomic.Int32
 	DbQueries      *database.Queries
 	JwtSecret      string
+	PolkaKey       string
 }
 
 type RequestChirpValidate struct {
@@ -37,6 +38,7 @@ type User struct {
 	Email          string    `json:"email"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
+	IsChirpyRed    bool      `json:"is_chirpy_red"`
 	Token          string    `json:"token,omitempty"`
 	RefreshToken   string    `json:"refresh_token,omitempty"`
 	HashedPassword string    `json:"-"`
@@ -56,4 +58,11 @@ type Chirp struct {
 	Body      string    `json:"body"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type RequestPolkaWebhook struct {
+	Event string `json:"event"`
+	Data  struct {
+		UserId string `json:"user_id"`
+	} `json:"data"`
 }

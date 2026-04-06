@@ -14,6 +14,7 @@ import (
 
 func main() {
 	godotenv.Load()
+
 	dbURL := os.Getenv("DB_URL")
 	addr := os.Getenv("LISTEN_ADDR")
 
@@ -32,6 +33,11 @@ func main() {
 		log.Fatal("JWT_SECRET environment variable is required")
 	}
 
+	polkaKey := os.Getenv("POLKA_KEY")
+	if polkaKey == "" {
+		log.Fatal("POLKA_KEY environment variable is required")
+	}
+
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
@@ -43,6 +49,7 @@ func main() {
 		DbQueries: dbQueries,
 		Platform:  platform,
 		JwtSecret: jwtSecret,
+		PolkaKey:  polkaKey,
 	}
 	mux := http.NewServeMux()
 
@@ -64,8 +71,8 @@ func main() {
 	mux.HandleFunc("PUT /api/users", cfg.UpdateUserHandler)
 
 	// User endpoints
-	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
 	mux.HandleFunc("GET /api/users", cfg.GetUsersHandler)
+	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
 
 	// Chirp endpoints
 	mux.HandleFunc("GET /api/chirps", cfg.GetChirpsHandler)
@@ -73,6 +80,9 @@ func main() {
 	mux.HandleFunc("POST /api/chirps", cfg.CreateChirpsHandler)
 	mux.HandleFunc("POST /api/validate_chirp", cfg.ValidateChirpHandler)
 	mux.HandleFunc("DELETE /api/chirps/{chirpID}", cfg.DeleteChirpHandler)
+
+	// Webhook endpoints
+	mux.HandleFunc("POST /api/polka/webhooks", cfg.UpdateUserChirpyRedHandler)
 
 	fullAddress := fmt.Sprintf("%v:%v", addr, port)
 	httpServer := &http.Server{

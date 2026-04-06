@@ -67,10 +67,11 @@ func (cfg *ApiConfig) CreateUserHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	res := User{
-		Id:        user.ID,
-		CreatedAt: user.CreatedAt,
-		UpdatedAt: user.UpdatedAt,
-		Email:     user.Email,
+		Id:          user.ID,
+		CreatedAt:   user.CreatedAt,
+		UpdatedAt:   user.UpdatedAt,
+		Email:       user.Email,
+		IsChirpyRed: user.IsChirpyRed,
 	}
 	RespondWithJSON(w, http.StatusCreated, res)
 }
@@ -85,13 +86,12 @@ func (cfg *ApiConfig) GetUsersHandler(w http.ResponseWriter, r *http.Request) {
 	res := make([]User, len(users))
 	for i, user := range users {
 		res[i] = User{
-			Id:        user.ID,
-			CreatedAt: user.CreatedAt,
-			UpdatedAt: user.UpdatedAt,
-			Email:     user.Email,
+			Id:          user.ID,
+			CreatedAt:   user.CreatedAt,
+			UpdatedAt:   user.UpdatedAt,
+			Email:       user.Email,
+			IsChirpyRed: user.IsChirpyRed,
 		}
 	}
 	RespondWithJSON(w, http.StatusOK, res)
 }
-
-

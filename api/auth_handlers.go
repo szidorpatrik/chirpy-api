@@ -50,6 +50,7 @@ func (cfg *ApiConfig) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		Email:        user.Email,
 		CreatedAt:    user.CreatedAt,
 		UpdatedAt:    user.UpdatedAt,
+		IsChirpyRed:  user.IsChirpyRed,
 		Token:        token,
 		RefreshToken: refreshToken,
 	}
@@ -118,7 +119,7 @@ func (cfg *ApiConfig) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 		RespondWithError(w, http.StatusUnauthorized, "Invalid token")
 		return
 	}
-	
+
 	var req RequestUser
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		RespondWithError(w, http.StatusBadRequest, "Invalid request body")
@@ -138,8 +139,8 @@ func (cfg *ApiConfig) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	params := database.UpdateUserParams{
-		ID: user.ID,
-		Email: req.Email,
+		ID:             user.ID,
+		Email:          req.Email,
 		HashedPassword: hashedPassword,
 	}
 	updatedUser, err := cfg.DbQueries.UpdateUser(r.Context(), params)
@@ -149,10 +150,11 @@ func (cfg *ApiConfig) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	res := User{
-		Id:        updatedUser.ID,
-		Email:     updatedUser.Email,
-		CreatedAt: updatedUser.CreatedAt,
-		UpdatedAt: updatedUser.UpdatedAt,
+		Id:          updatedUser.ID,
+		Email:       updatedUser.Email,
+		CreatedAt:   updatedUser.CreatedAt,
+		UpdatedAt:   updatedUser.UpdatedAt,
+		IsChirpyRed: updatedUser.IsChirpyRed,
 	}
 	RespondWithJSON(w, http.StatusOK, res)
 }
