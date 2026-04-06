@@ -45,7 +45,7 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 
 	userID, err := uuid.Parse(token.Claims.(*jwt.RegisteredClaims).Subject)
 	if err != nil {
-		return uuid.Nil, fmt.Errorf("invalid user ID in token: %w", err)
+		return uuid.Nil, fmt.Errorf("Invalid token")
 	}
 
 	return userID, nil
@@ -54,16 +54,16 @@ func ValidateJWT(tokenString, tokenSecret string) (uuid.UUID, error) {
 func GetBearerToken(headers http.Header) (string, error) {
 	authHeader := headers.Get("Authorization")
 	if authHeader == "" {
-		return "", fmt.Errorf("authorization header missing")
+		return "", fmt.Errorf("Authorization header missing")
 	}
 
 	if !strings.HasPrefix(authHeader, "Bearer ") {
-		return "", fmt.Errorf("malformed authorization header")
+		return "", fmt.Errorf("Malformed authorization header")
 	}
 
 	token := strings.TrimPrefix(authHeader, "Bearer ")
 	if token == "" {
-		return "", fmt.Errorf("bearer token missing")
+		return "", fmt.Errorf("Bearer token missing")
 	}
 
 	return token, nil

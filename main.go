@@ -61,6 +61,7 @@ func main() {
 	mux.HandleFunc("POST /api/login", cfg.LoginHandler)
 	mux.HandleFunc("POST /api/refresh", cfg.RefreshTokenHandler)
 	mux.HandleFunc("POST /api/revoke", cfg.RevokeRefreshTokenHandler)
+	mux.HandleFunc("PUT /api/users", cfg.UpdateUserHandler)
 
 	// User endpoints
 	mux.HandleFunc("POST /api/users", cfg.CreateUserHandler)
@@ -71,6 +72,7 @@ func main() {
 	mux.HandleFunc("GET /api/chirps/{chirpID}", cfg.GetChirpByIdHandler)
 	mux.HandleFunc("POST /api/chirps", cfg.CreateChirpsHandler)
 	mux.HandleFunc("POST /api/validate_chirp", cfg.ValidateChirpHandler)
+	mux.HandleFunc("DELETE /api/chirps/{chirpID}", cfg.DeleteChirpHandler)
 
 	fullAddress := fmt.Sprintf("%v:%v", addr, port)
 	httpServer := &http.Server{

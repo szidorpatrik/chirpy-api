@@ -105,3 +105,54 @@ func (cfg *ApiConfig) RevokeRefreshTokenHandler(w http.ResponseWriter, r *http.R
 func checkRefreshTokenValid(token database.RefreshToken) bool {
 	return !token.RevokedAt.Valid && !token.ExpiresAt.Before(time.Now())
 }
+
+func (cfg *ApiConfig) UpdateUserHandler(w http.ResponseWriter, r *http.Request) {
+	token, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		RespondWithError(w, http.StatusUnauthorized, err.Error())
+		return
+	}
+
+	userId, err := auth.ValidateJWT(token, cfg.JwtSecret)
+	if err != nil {
+		RespondWithError(w, http.StatusUnauthorized, "Invalid token")
+		return
+	}
+	
+	var req RequestUser
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		RespondWithError(w, http.StatusBadRequest, "Invalid request body")
+		return
+	}
+
+	user, err := cfg.DbQueries.GetUserById(r.Context(), userId)
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		return
+	}
+
+	hashedPassword, err := auth.HashPassword(req.Password)
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Something went wrong")
+		return
+	}
+
+	params := database.UpdateUserParams{
+		ID: user.ID,
+		Email: req.Email,
+		HashedPassword: hashedPassword,
+	}
+	updatedUser, err := cfg.DbQueries.UpdateUser(r.Context(), params)
+	if err != nil {
+		RespondWithError(w, http.StatusInternalServerError, "Failed to update user")
+		return
+	}
+
+	res := User{
+		Id:        updatedUser.ID,
+		Email:     updatedUser.Email,
+		CreatedAt: updatedUser.CreatedAt,
+		UpdatedAt: updatedUser.UpdatedAt,
+	}
+	RespondWithJSON(w, http.StatusOK, res)
+}
