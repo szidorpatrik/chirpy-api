@@ -7,8 +7,8 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/szidorpatrik/go-server/auth"
-	"github.com/szidorpatrik/go-server/database"
+	"github.com/szidorpatrik/go-server/internal/auth"
+	"github.com/szidorpatrik/go-server/internal/database"
 )
 
 func GetWebhookEvents() map[string]bool {

@@ -7,10 +7,11 @@ import (
 	"net/http"
 	"os"
 
+	"github.com/szidorpatrik/go-server/internal/api"
+	"github.com/szidorpatrik/go-server/internal/database"
+
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
-	"github.com/szidorpatrik/go-server/api"
-	"github.com/szidorpatrik/go-server/database"
 )
 
 func main() {

@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/szidorpatrik/go-server/auth"
-	"github.com/szidorpatrik/go-server/database"
+	"github.com/szidorpatrik/go-server/internal/auth"
+	"github.com/szidorpatrik/go-server/internal/database"
 )
 
 func (cfg *ApiConfig) LoginHandler(w http.ResponseWriter, r *http.Request) {

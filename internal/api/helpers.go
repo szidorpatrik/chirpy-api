@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/szidorpatrik/go-server/database"
+	"github.com/szidorpatrik/go-server/internal/database"
 )
 
 func RespondWithError(w http.ResponseWriter, code int, msg string) {

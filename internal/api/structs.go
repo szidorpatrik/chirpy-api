@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/szidorpatrik/go-server/database"
+	"github.com/szidorpatrik/go-server/internal/database"
 )
 
 type ApiConfig struct {

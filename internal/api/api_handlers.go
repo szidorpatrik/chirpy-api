@@ -5,8 +5,8 @@ import (
 	"net/http"
 
 	_ "github.com/lib/pq"
-	"github.com/szidorpatrik/go-server/auth"
-	"github.com/szidorpatrik/go-server/database"
+	"github.com/szidorpatrik/go-server/internal/auth"
+	"github.com/szidorpatrik/go-server/internal/database"
 )
 
 func (cfg *ApiConfig) HealthzHandler(w http.ResponseWriter, r *http.Request) {
