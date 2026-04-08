@@ -6,7 +6,13 @@ This is the backend service for the Chirpy application, built with Go.
 
 ## Environment Setup
 
-To run this project locally, create a `.env` file in the root directory based on the following configuration:
+Clone the repository and navigate to the project directory:
+
+```bash
+git clone https://github.com/szidorpatrik/chirpy-api && cd chirpy-api
+```
+
+To run this project locally, create or copy `.env-example` to a `.env` file in the root directory based on the following configuration:
 
 ```env
 DB_URL="postgres://postgres:@localhost:5432/chirpy?sslmode=disable"
@@ -17,6 +23,18 @@ LISTEN_ADDR="0.0.0.0"
 # Use this command to generate a secret: openssl rand -base64 64
 JWT_SECRET="YOUR_SECRET_KEY"
 POLKA_KEY="YOUR_POLKA_API_KEY"
+```
+
+## Running the Server
+
+```bash
+go run .
+```
+
+Or build and run the executable:
+
+```bash
+go build && ./go-server
 ```
 
 ## API Endpoints
