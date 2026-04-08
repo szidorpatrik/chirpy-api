@@ -1,10 +1,11 @@
 package auth
 
 import (
-	"github.com/google/uuid"
 	"net/http"
 	"testing"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 // TestPasswordHashing verifies the HashPassword and CheckPasswordHash functions.
@@ -135,12 +136,12 @@ func TestGetBearerToken(t *testing.T) {
 			if tc.expectError && err == nil {
 				t.Fatalf("expected an error but got none")
 			}
-			
+
 			// Check if we didn't expect an error but got one anyway
 			if !tc.expectError && err != nil {
 				t.Fatalf("expected no error but got: %v", err)
 			}
-			
+
 			// Check if the extracted token matches our expectation
 			if token != tc.expectedToken {
 				t.Errorf("expected token %q, got %q", tc.expectedToken, token)

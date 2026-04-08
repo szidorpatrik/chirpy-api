@@ -45,15 +45,9 @@ func (cfg *ApiConfig) LoginHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	res := User{
-		Id:           user.ID,
-		Email:        user.Email,
-		CreatedAt:    user.CreatedAt,
-		UpdatedAt:    user.UpdatedAt,
-		IsChirpyRed:  user.IsChirpyRed,
-		Token:        token,
-		RefreshToken: refreshToken,
-	}
+	res := getUserResponse(user)
+	res.Token = token
+	res.RefreshToken = refreshToken
 	RespondWithJSON(w, http.StatusOK, res)
 }
 
@@ -149,12 +143,6 @@ func (cfg *ApiConfig) UpdateUserHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	res := User{
-		Id:          updatedUser.ID,
-		Email:       updatedUser.Email,
-		CreatedAt:   updatedUser.CreatedAt,
-		UpdatedAt:   updatedUser.UpdatedAt,
-		IsChirpyRed: updatedUser.IsChirpyRed,
-	}
+	res := getUserResponse(updatedUser)
 	RespondWithJSON(w, http.StatusOK, res)
 }

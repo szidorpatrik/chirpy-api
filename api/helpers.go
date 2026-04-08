@@ -5,6 +5,8 @@ import (
 	"net/http"
 	"slices"
 	"strings"
+
+	"github.com/szidorpatrik/go-server/database"
 )
 
 func RespondWithError(w http.ResponseWriter, code int, msg string) {
@@ -46,4 +48,38 @@ func CleanChirpBody(body string) string {
 		result[i] = word
 	}
 	return strings.Join(result, " ")
+}
+
+func getChirpSliceResponse(chirps []database.Chirp) []Chirp {
+	res := make([]Chirp, len(chirps))
+	for i, chirp := range chirps {
+		res[i] = Chirp{
+			Id:        chirp.ID,
+			UserId:    chirp.UserID,
+			Body:      chirp.Body,
+			CreatedAt: chirp.CreatedAt,
+			UpdatedAt: chirp.UpdatedAt,
+		}
+	}
+	return res
+}
+
+func getChirpResponse(chirp database.Chirp) Chirp {
+	return Chirp{
+		Id:        chirp.ID,
+		UserId:    chirp.UserID,
+		Body:      chirp.Body,
+		CreatedAt: chirp.CreatedAt,
+		UpdatedAt: chirp.UpdatedAt,
+	}
+}
+
+func getUserResponse(user database.User) User {
+	return User{
+		Id:          user.ID,
+		Email:       user.Email,
+		CreatedAt:   user.CreatedAt,
+		UpdatedAt:   user.UpdatedAt,
+		IsChirpyRed: user.IsChirpyRed,
+	}
 }

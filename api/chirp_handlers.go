@@ -3,6 +3,7 @@ package api
 import (
 	"encoding/json"
 	"net/http"
+	"sort"
 
 	"github.com/google/uuid"
 	"github.com/szidorpatrik/go-server/auth"
@@ -39,34 +40,50 @@ func (cfg *ApiConfig) CreateChirpsHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	res := Chirp{
-		Id:        chirp.ID,
-		UserId:    chirp.UserID,
-		Body:      chirp.Body,
-		CreatedAt: chirp.CreatedAt,
-		UpdatedAt: chirp.UpdatedAt,
-	}
+	res := getChirpResponse(chirp)
 	RespondWithJSON(w, http.StatusCreated, res)
 }
 
 func (cfg *ApiConfig) GetChirpsHandler(w http.ResponseWriter, r *http.Request) {
-	chirps, err := cfg.DbQueries.GetChirps(r.Context())
-	if err != nil {
-		RespondWithError(w, http.StatusInternalServerError, "Failed to fetch chirps")
+	var res []Chirp
+	authorIdParam := r.URL.Query().Get("author_id")
+
+	if authorIdParam != "" {
+		authorId, err := uuid.Parse(authorIdParam)
+		if err != nil {
+			RespondWithError(w, http.StatusBadRequest, "Invalid author_id parameter")
+			return
+		}
+
+		chirps, err := cfg.DbQueries.GetChirpsByUserId(r.Context(), authorId)
+		if err != nil {
+			RespondWithError(w, http.StatusInternalServerError, "Failed to fetch chirps")
+			return
+		}
+
+		res = getChirpSliceResponse(chirps)
+	} else {
+		chirps, err := cfg.DbQueries.GetChirps(r.Context())
+		if err != nil {
+			RespondWithError(w, http.StatusInternalServerError, "Failed to fetch chirps")
+			return
+		}
+		res = getChirpSliceResponse(chirps)
+	}
+
+	sortParam := r.URL.Query().Get("sort")
+	if sortParam == "" || sortParam == "asc" {
+		RespondWithJSON(w, http.StatusOK, res)
 		return
 	}
 
-	res := make([]Chirp, len(chirps))
-	for i, chirp := range chirps {
-		res[i] = Chirp{
-			Id:        chirp.ID,
-			UserId:    chirp.UserID,
-			Body:      chirp.Body,
-			CreatedAt: chirp.CreatedAt,
-			UpdatedAt: chirp.UpdatedAt,
-		}
+	if sortParam == "desc" {
+		sort.Slice(res, func(i, j int) bool {
+			return res[i].CreatedAt.After(res[j].CreatedAt)
+		})
+		RespondWithJSON(w, http.StatusOK, res)
+		return
 	}
-	RespondWithJSON(w, http.StatusOK, res)
 }
 
 func (cfg *ApiConfig) GetChirpByIdHandler(w http.ResponseWriter, r *http.Request) {
@@ -83,13 +100,7 @@ func (cfg *ApiConfig) GetChirpByIdHandler(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	res := Chirp{
-		Id:        chirp.ID,
-		UserId:    chirp.UserID,
-		Body:      chirp.Body,
-		CreatedAt: chirp.CreatedAt,
-		UpdatedAt: chirp.UpdatedAt,
-	}
+	res := getChirpResponse(chirp)
 	RespondWithJSON(w, http.StatusOK, res)
 }
 

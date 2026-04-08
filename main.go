@@ -3,13 +3,14 @@ package main
 import (
 	"database/sql"
 	"fmt"
+	"log"
+	"net/http"
+	"os"
+
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 	"github.com/szidorpatrik/go-server/api"
 	"github.com/szidorpatrik/go-server/database"
-	"log"
-	"net/http"
-	"os"
 )
 
 func main() {
@@ -54,8 +55,8 @@ func main() {
 	mux := http.NewServeMux()
 
 	// Static file server
-	fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
-	mux.Handle("/app/", cfg.MiddlewareMetricsInt(fileServerHandler))
+	//fileServerHandler := http.StripPrefix("/app/", http.FileServer(http.Dir(".")))
+	//mux.Handle("/app/", cfg.MiddlewareMetricsInt(fileServerHandler))
 
 	// Admin endpoints
 	mux.HandleFunc("GET /admin/metrics", cfg.MetricsHandler)

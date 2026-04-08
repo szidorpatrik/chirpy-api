@@ -23,14 +23,9 @@ func (cfg *ApiConfig) ValidateChirpHandler(w http.ResponseWriter, r *http.Reques
 	}
 
 	var response ResponseChirpValid
-	if len(req.Body) == 0 {
+	if len(req.Body) == 0 || len(req.Body) > 140 {
 		response.CleanedBody = ""
-		RespondWithError(w, http.StatusBadRequest, "Chirp cannot be empty")
-		return
-	}
-	if len(req.Body) > 140 {
-		response.CleanedBody = ""
-		RespondWithError(w, http.StatusBadRequest, "Chirp is too long")
+		RespondWithError(w, http.StatusBadRequest, "Chirp cannot be empty or be longer than 140 characters")
 		return
 	}
 	response.CleanedBody = CleanChirpBody(req.Body)
@@ -66,13 +61,7 @@ func (cfg *ApiConfig) CreateUserHandler(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	res := User{
-		Id:          user.ID,
-		CreatedAt:   user.CreatedAt,
-		UpdatedAt:   user.UpdatedAt,
-		Email:       user.Email,
-		IsChirpyRed: user.IsChirpyRed,
-	}
+	res := getUserResponse(user)
 	RespondWithJSON(w, http.StatusCreated, res)
 }
 
@@ -85,13 +74,7 @@ func (cfg *ApiConfig) GetUsersHandler(w http.ResponseWriter, r *http.Request) {
 
 	res := make([]User, len(users))
 	for i, user := range users {
-		res[i] = User{
-			Id:          user.ID,
-			CreatedAt:   user.CreatedAt,
-			UpdatedAt:   user.UpdatedAt,
-			Email:       user.Email,
-			IsChirpyRed: user.IsChirpyRed,
-		}
+		res[i] = getUserResponse(user)
 	}
 	RespondWithJSON(w, http.StatusOK, res)
 }
